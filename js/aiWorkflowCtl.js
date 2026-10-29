@@ -199,6 +199,14 @@ angular.module("sampleApp")
                 delete $scope.selectedWfConversation
                 delete $scope.latestBundle
                 delete $scope.input.selectedEntry
+
+                if (networkGraph) {
+                    networkGraph.destroy()
+                }
+
+
+
+
                 $scope.inputBundle = ""
 
                 //delete $scope.inputbundle
@@ -210,9 +218,16 @@ angular.module("sampleApp")
                     localforage.getItem(step.conversationKey).then(function(value) {
                         if (value) {
                             $scope.selectedWfConversation = value  // {key, messages[] }
+
+                            if (! value.bundle) {
+                                $scope.input.selectWfTabActive = 0
+                            }
+
+
                         } else {
                             //this conversation doesn't exist yet - ie the step is newly created.
                             $scope.selectedWfConversation = {key: step.conversationKey,messages:[]}
+                            $scope.input.selectWfTabActive = 0
                         }
                         $scope.$evalAsync()
                         saveCurrentState()      //for when app is reloaded so that it returns to the same place
@@ -263,7 +278,10 @@ angular.module("sampleApp")
                     }).catch(function(err) {
                         alert(angular.toJson(err))
                     })
+                } else {
+                    input.selectWfTabActive = 0
                 }
+
 
 
             }
@@ -292,43 +310,123 @@ angular.module("sampleApp")
                             $scope.$close(wf)
 
                         }
+
+                        //set up the handlers for importing a workflow
+                        $timeout(function () {
+                            // ------------ import
+                            const input = document.getElementById("jsonInput");
+
+                            async function onChange(e) {
+                                const file = e.target.files[0];
+                                if (!file) return;
+                                try {
+                                    const text = await file.text();
+
+                                    //parse the workflow.
+                                    const wf = JSON.parse(text);
+                                    //create a key and update the wf
+                                    wf.key = `aiWorkflow-${new Date().getTime()}`
+                                   /*  for (let step of wf.steps || []) {
+                                        let conversation = step.conversation
+                                        //if there's no conversation just ignore it
+                                        if (conversation) {
+                                            conversation.key=`aiWfConversation-${new Date().getTime()}`
+                                            step.conversationKey = conversation.key
+                                            await localforage.setItem(conversation.key,conversation)
+                                            delete step.conversation
+                                        }
+
+                                    }
+                                    */
+                                    wf.title += ' Imported'
+                                    //return the wf. The handler will recognize a new wf and save the wf and any steps
+
+                                    //await localforage.setItem(wf.key,wf)
+                                    $scope.$close(wf)
+
+/*
+
+                                    //add to the list of workflows and display
+                                    $scope.allWorkflows.push(wf)
+
+                                    $scope.input.selectedWorkflow = $scope.allWorkflows[$scope.allWorkflows.length-1]
+                                    $scope.input.selectedStep = $scope.input.selectedWorkflow.steps?.[0] || {}
+                                    $scope.input.state = "showWorkflow"
+                                    saveCurrentState()
+
+                                    $scope.$evalAsync(() => {
+                                        console.log(wf)
+                                        //$scope.data = result;
+                                        //$scope.error = null;
+                                    });
+                                    */
+                                } catch (err) {
+                                    console.log(err)
+                                    $scope.$evalAsync(() => {
+                                        alert("Invalid JSON file");
+                                    });
+                                }
+                                e.target.value = ""; // allows re-selecting the same file
+                            }
+
+                            input.addEventListener("change", onChange);
+                            $scope.$on("$destroy", () => input.removeEventListener("change", onChange));
+                        },1000)
+
+
                     },
 
                     resolve: {
                         workflow: function () {
                             return workflow
+                        }, allWorkflows : function () {
+                            return $scope.allWorkflows
+
                         }
                     }
 
-                }).result.then(function (wf) {
-                    if (workflow) {
-                        //edit
+                }).result.then(async function (wf) {
+                    try {
+                        if (workflow) {
+                            //edit an existing workflow. Only update the wf elements - not the steps
 
-                        Object.keys(workflow).forEach(key => delete workflow[key]);
-                        Object.assign(workflow, wf)
+                            Object.keys(workflow).forEach(key => delete workflow[key]);
+                            Object.assign(workflow, wf)
 
-                        localforage.setItem(wf.key, wf)
+                            localforage.setItem(wf.key, wf)
 
 
-                    } else {
-                        //new
-                        localforage.setItem(wf.key, wf).then(function () {
+                        } else {
+                            //a new workflow was added or imported. If imported, there may be steps to import as well
+                            await localforage.setItem(wf.key, wf)
                             alert("Workflow has been saved")
                             $scope.allWorkflows.push(wf)
                             $scope.input.selectedWorkflow = wf
                             $scope.input.lastSelectedWorkflow = wf
 
+                            //if there are any steps (from an imported workflow) then they need to be saved...
+                            for (let step of wf.steps || []) {
+                                let conversation = step.conversation
+                                //if there's no conversation just ignore it
+                                if (conversation) {
+                                    conversation.key = `aiWfConversation-${new Date().getTime()}`
+                                    step.conversationKey = conversation.key
+                                    await localforage.setItem(conversation.key, conversation)
+                                    delete step.conversation
+                                }
+                            }
+
                             $scope.input.scope = "showWorkflow"
                             saveCurrentState()      //for when app is reloaded
-                            $scope.$evalAsync()
-                        }).catch(function(err) {
-                            alert(err)
-                        });
+                            //$scope.$evalAsync()
+
+                        }
+                        $scope.input.state = 'showWorkflow'
+                    } catch (e) {
+                        alert(e)
                     }
 
 
-
-                    $scope.input.state = 'showWorkflow'
 
             })}
 
@@ -528,8 +626,6 @@ angular.module("sampleApp")
 
             let drawGraph = function(bundle)  {
 
-
-
                 let options = {}
                 options.bundle = bundle
 
@@ -607,7 +703,7 @@ angular.module("sampleApp")
                 if (confirm("Are you sure you wish to delete this workflow? It cannot be recovered (you may wish to download it first)")){
                     //first delete all the associated conversations
                     for (let step of $scope.input.selectedWorkflow.steps || []) {
-                        if (step.conversationKey) {
+                        if (step?.conversationKey) {
                             await localforage.removeItem(step.conversationKey)
                         }
                     }
@@ -642,8 +738,11 @@ angular.module("sampleApp")
                     let cKey = step.conversationKey
                     if (cKey) {
                         const conversation = await localforage.getItem(cKey);
-                        step.conversation = conversation
-                        delete step.conversationKey
+                        if (conversation) {
+                            //the conversation key is assigned when the step is created, but there may not yet be an actual conversation
+                            step.conversation = conversation
+                            delete step.conversationKey
+                        }
 
                     }
                 }
@@ -676,62 +775,6 @@ angular.module("sampleApp")
 
             }
 
-
-            //set up the handlers for importing a workflow
-            $timeout(function () {
-                // ------------ import
-                const input = document.getElementById("jsonInput");
-
-                async function onChange(e) {
-                    const file = e.target.files[0];
-                    if (!file) return;
-                    try {
-                        const text = await file.text();
-                        const wf = JSON.parse(text);
-
-                        //parse the workflow.
-                        //save the conversations from each step.
-                        // update all keys
-                        wf.key = `aiWorkflow-${new Date().getTime()}`
-                        for (let step of wf.steps || []) {
-                            let conversation = step.conversation
-                            //if there's no conversation just ignore it
-                            if (conversation) {
-                                conversation.key=`aiWfConversation-${new Date().getTime()}`
-                                step.conversationKey = conversation.key
-                                await localforage.setItem(conversation.key,conversation)
-                                delete step.conversation
-                            }
-
-                        }
-                        wf.title += ' Imported'
-                        await localforage.setItem(wf.key,wf)
-
-
-                        //add to the list of workflows and display
-                        $scope.allWorkflows.push(wf)
-                        $scope.input.selectedWorkflow = $scope.allWorkflows[$scope.allWorkflows.length-1]
-                        $scope.input.selectedStep = $scope.input.selectedWorkflow.steps?.[0] || {}
-                        $scope.input.state = "showWorkflow"
-                        saveCurrentState()
-
-                        $scope.$evalAsync(() => {
-                            console.log(wf)
-                            //$scope.data = result;
-                            //$scope.error = null;
-                        });
-                    } catch (err) {
-                        console.log(err)
-                        $scope.$evalAsync(() => {
-                            alert("Invalid JSON file");
-                        });
-                    }
-                    e.target.value = ""; // allows re-selecting the same file
-                }
-
-                input.addEventListener("change", onChange);
-                $scope.$on("$destroy", () => input.removeEventListener("change", onChange));
-            },1000)
 
 
 

@@ -36,7 +36,7 @@ angular.module("sampleApp")
 
                 $scope.input.createSamples = true;
                 //when the 'Add new patient' is selected...
-                $scope.seletNewPatientOptionDEP = function(){
+                $scope.seletNewPatientOption = function(){
 
                     $scope.input.mode='new';
                     $scope.waiting = true;
@@ -158,7 +158,7 @@ angular.module("sampleApp")
                 //note that Grahames server can't handle multiple concurrent requests - which is why theres
                 //a rather inelegant 'pyramid of doom' sync calls....
                 //not any more! Now we can just use a single transaction...
-                $scope.addNewPatientDEP = function() {
+                $scope.addNewPatient = function() {
                     $scope.showLog = true;
                     $scope.allowClose = false;
                     $scope.waiting = true;
@@ -184,7 +184,10 @@ angular.module("sampleApp")
                         function (bundle) {
                             //console.log(JSON.stringify(bundle))
 
-                            var url = appConfigSvc.getCurrentDataServerBase();
+                            //var url = appConfigSvc.getCurrentDataServerBase();
+
+                            let url = appConfigSvc.getCurrentDataServer().url
+
                             //$scope.waiting = false;
                             let config = serverInteractionSvc.getServerConfig()
 
