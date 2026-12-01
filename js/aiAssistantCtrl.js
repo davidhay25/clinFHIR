@@ -1,6 +1,6 @@
 angular.module("sampleApp")
     .controller('aiAssistantCtrl',
-        function ($scope,$interval,$http,$timeout) {
+        function ($scope,$interval,$http,$timeout,umamiSvc) {
 
             $scope.input = {}
             let validationServer = "https://hapi.fhir.org/baseR4"
@@ -18,6 +18,7 @@ angular.module("sampleApp")
             $scope.input.selectedModel = $scope.models[0]
 
 
+            umamiSvc.track('aiAssistant', {value:'load'});
 
 
             //$scope.mode = "single"
@@ -38,6 +39,7 @@ angular.module("sampleApp")
                     $scope.input.selectTabActive = 0
                 }
 
+                umamiSvc.track('aiAssistant', {value:mode});
 
                 localforage.setItem('aiMode', mode).catch(function(err) {
                     console.log(err)

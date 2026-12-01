@@ -13,6 +13,8 @@ angular.module("sampleApp")
             $scope.graph = {};
             $scope.input = {};
 
+            $scope.baseSpec = "https://hl7.org/fhir/R4"    //for the link to the spec
+
             $scope.ResourceUtilsSvc = ResourceUtilsSvc; //needed for 1 line summary
             $scope.appConfigSvc = appConfigSvc;     //for displaying the patient json
 

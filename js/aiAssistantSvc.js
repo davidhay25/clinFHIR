@@ -28,7 +28,8 @@ angular.module("sampleApp").service('aiAssistantSvc', function($http) {
                 return hash;
             }
 
-            const hash = buildHash([resource1, resource2], resource1.resourceType);
+            const root = resource1?.resourceType ?? resource2?.resourceType ?? "Resource";
+            const hash = buildHash([resource1, resource2], root);
             console.log(hash)
             return hash
 
@@ -37,6 +38,7 @@ angular.module("sampleApp").service('aiAssistantSvc', function($http) {
             //wfSummary is {step : [conversation: {messages : [bundle]}]}
             let hashResource = {}   //keyed on resource Id. contains array of step indexes where this resource appears
 
+            let lastStep
             let stepInx = -1
             for (let step of wfSummary.steps) {
                 stepInx ++
@@ -49,9 +51,11 @@ angular.module("sampleApp").service('aiAssistantSvc', function($http) {
                         hashResource[resource.id] = hashResource[resource.id] || {resource : resource,steps:[]} || hashResource[resource.id]
                         hashResource[resource.id].steps.push({stepInx:stepInx,
                             stepDescription : step.description,
+                            previousStepTitle : lastStep?.title,
                             stepTitle:step.title, resource:resource})
                     }
                 }
+                lastStep = step
             }
 
             console.log(hashResource)

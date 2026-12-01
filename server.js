@@ -15,6 +15,53 @@ var express = require('express');
 var app = express();
 app.use(cors());
 
+//proxy for the umami app
+const UMAMI_SRC = 'https://cloud.umami.is/script.js';
+let cachedScript = null;
+let cachedAt = 0;
+const TTL_MS = 60 * 60 * 1000; // refresh hourly
+
+app.get('/js/analytics.js', async (req, res) => {
+    try {
+        if (!cachedScript || Date.now() - cachedAt > TTL_MS) {
+            const upstream = await fetch(UMAMI_SRC);
+            if (!upstream.ok) throw new Error(`Upstream ${upstream.status}`);
+            cachedScript = await upstream.text();
+            cachedAt = Date.now();
+        }
+        res.type('application/javascript');
+        res.set('Cache-Control', 'public, max-age=3600');
+        res.send(cachedScript);
+    } catch (err) {
+        console.error('Failed to proxy Umami script:', err.message);
+        res.status(502).end();
+    }
+});
+
+const UMAMI_API = 'https://cloud.umami.is';
+
+app.post('/analytics/api/send', express.json({ limit: '10kb' }), async (req, res) => {
+    try {
+        const upstream = await fetch(`${UMAMI_API}/api/send`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'User-Agent': req.get('user-agent') || '',
+                'X-Forwarded-For': req.ip,
+            },
+            body: JSON.stringify(req.body),
+        });
+        res.status(upstream.status);
+        res.type(upstream.headers.get('content-type') || 'application/json');
+        res.send(await upstream.text());
+    } catch (err) {
+        console.error('Failed to forward Umami event:', err.message);
+        res.status(502).end();
+    }
+});
+
+
+
 //make the artifacts directly accessible
 app.use('/artifacts', express.static(path.join(__dirname, 'artifacts')));
 

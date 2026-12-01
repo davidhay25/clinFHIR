@@ -2,14 +2,18 @@
 
     <div style="margin-bottom: 10px">
 
-        <button class="btn btn-link pull-right"
+        <button class="btn btn-primary pull-right"
                 ng-click="getAdvice()"
                 ng-hide="loading || !bundle || !oo">
             {{response ? 'Regenerate summary' : 'Summarise bundle'}}
         </button>
 
-        <div class="alert-warning alert" ng-show="loading">
+        <div ng-show="!loading && ! response.report">
+            Click the button to the right to get the AI to examine the bundle.
+            Note that this can be a slow process (up to several minutes) for a large bundle.
+        </div>
 
+        <div class="alert-warning alert" ng-show="loading">
             The AI is thinking about your request. This can take some time  (several minutes in more extreme cases)
             depending on the size of the bundle it needs to examine so please be patient.
             <div class="pull-right"><span class="badge">{{count}}</span></div>

@@ -322,18 +322,7 @@ function setup(app, options) {
     //const client = new Anthropic(opts.apiKey ? { apiKey: opts.apiKey } : {});
     const opts = Object.assign({}, DEFAULTS, options || {});
 
-    /*
 
-    const client = new Anthropic(opts.apiKey ? { apiKey: opts.apiKey } : {});
-    const middleware = opts.middleware || [];
-
-    // Route-level body parser: skipped automatically if your app already parsed the body
-    const jsonParser = express.json({
-        limit: opts.bodyLimit,
-        type: ['application/json', 'application/fhir+json'],
-    });
-
-    */
     app.post("/ai/bundleSummarizer",  async function (req, res) {
         const body = req.body || {};
         const bundle = body.bundle;

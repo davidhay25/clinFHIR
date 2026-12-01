@@ -29,6 +29,7 @@ angular.module('sampleApp')
                 // response for an old bundle can't overwrite the current view
                 let requestId = 0;
 
+
                 $scope.$watch(
                     function() {return $scope.bundle},
                     function() {

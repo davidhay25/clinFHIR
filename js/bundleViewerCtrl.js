@@ -2181,7 +2181,6 @@ angular.module("sampleApp")
                         if (da && v) {
                             lst.push({x:da,y:v})
                         }
-
                     }
 
                 });
@@ -2190,10 +2189,10 @@ angular.module("sampleApp")
                 //- todo - not complete - from observationDisplayCtrl
                 $('#observationsChart').empty();
 
-                var container = document.getElementById('observationsChart');
-                var dataset = new vis.DataSet(lst);
-                var options = {};
-                var graph2d = new vis.Graph2d(container, dataset, options);
+                let container = document.getElementById('observationsChart');
+                let dataset = new vis.DataSet(lst);
+                let options = {};
+                let graph2d = new vis.Graph2d(container, dataset, options);
 
 
             }

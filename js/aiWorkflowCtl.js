@@ -23,13 +23,13 @@ angular.module("sampleApp")
 
                 localforage.iterate(function(value, key) {
 
-                    //console.log(key)
+
                     if (key.startsWith('aiWorkflow')) {
                         $scope.allWorkflows.push(value)
                     }
 
                 }).then(function() {
-                    //console.log('Workflow Iteration has completed');
+
 
                     //now load the last app state if any so we can reload that state. This allows a user
                     //to view the bundle and return to the same place in the app
@@ -53,12 +53,8 @@ angular.module("sampleApp")
                             }
                         }
                         $scope.input.state = 'showStep'
-                        //$scope.$evalAsync()
-                       // $scope.input.selectedWorkflow = value.
+
                     })
-
-
-
 
 
                     $scope.$evalAsync()
@@ -70,44 +66,6 @@ angular.module("sampleApp")
             }
 
             getWorkflowList()
-
-
-
-            /* temp
-            localforage.getItem('aiCurrentWorkflowKey').then(function(value) { //get the key for the current conversation
-                console.log(value)
-                if (value) {
-                    //there is a current conversation so retrieve that into $scope.
-                    $scope.currentConversationKey = value   //eg aiConversation-xxx
-                    localforage.getItem($scope.currentConversationKey).then(function(value) {
-                        if (value) {
-                            $scope.currentConversation = value
-                        } else {
-                            //there is a 'current key' but no previous conversation so create it.
-                            $scope.currentConversation = {key:$scope.currentConversationKey,date:new Date(), messages:[]}
-                        }
-                        $scope.$evalAsync()
-                    }).catch(function(err) {
-                        alert(angular.toJson(err))
-                    })
-                } else {
-                    //this is the first time - or there was a previous new conversation but nothing was saved
-                    $scope.currentConversationKey = `aiConversation-${new Date().getTime()}`
-                    $scope.currentConversation = {key:$scope.currentConversationKey,date:new Date(), messages:[]}
-
-
-                    //updat ethe db with the new key
-                    localforage.setItem('aiCurrentConversationKey', $scope.currentConversationKey).catch(function(err) {
-                        alert(angular.toJson(err))
-                    });
-                }
-
-            }).catch(function(err) {
-                alert(angular.toJson(err))
-            })
-
-            */
-
 
             //save the currently selected workflow and step within that workflow so can return
             //when the assistant is loaded
@@ -129,12 +87,16 @@ angular.module("sampleApp")
             }
             
             $scope.selectResourceFromSummary = function (resource) {
+                $scope.selectedResourceFromSummary = resource
                 $scope.stepsForSelectedResource = $scope.resourceSummary.hashResource[resource.id]?.steps
 
-                if ($scope.stepsForSelectedResource.length > 1) {
-                    for (let inx = 1; inx < $scope.stepsForSelectedResource.length; inx++) {
-                        let r1 = $scope.stepsForSelectedResource[inx-1].resource
+                if ($scope.stepsForSelectedResource.length > 0) {
+                    for (let inx = 0; inx < $scope.stepsForSelectedResource.length; inx++) {
+
+                        let r1 = inx > 0 ? $scope.stepsForSelectedResource[inx - 1]?.resource : null;
+                        //let r1 = $scope.stepsForSelectedResource[inx-1].resource
                         let r2 = $scope.stepsForSelectedResource[inx].resource
+
                         let diff = aiAssistantSvc.differenceBetweenResources(r1,r2)
                         console.log(diff)
                         $scope.stepsForSelectedResource[inx].diff = diff
@@ -168,31 +130,6 @@ angular.module("sampleApp")
                 $scope.input.state = "newWorkflow"
             }
 
-            //save a new workflow to the list and make current
-            $scope.saveWorkflowDEP = function () {
-
-                delete $scope.input.selectedStep
-
-                let key = `aiWorkflow-${new Date().getTime()}`
-                let wf = {key:key,title:$scope.input.newWfTitle,description:$scope.input.newWfDescription}
-                wf.steps = []
-
-                localforage.setItem(key, wf).then(function () {
-                    alert("Workflow has been saved")
-                    $scope.allWorkflows.push(wf)
-                    $scope.input.selectedWorkflow = wf
-                    $scope.input.lastSelectedWorkflow = wf
-
-                    $scope.input.scope = "showWorkflow"
-                    saveCurrentState()      //for when app is reloaded
-                    $scope.$evalAsync()
-                }).catch(function(err) {
-                    alert(err)
-                });
-
-                $scope.input.state = 'showWorkflow'
-
-            }
 
             $scope.selectStep = function (step) {
 
@@ -431,11 +368,6 @@ angular.module("sampleApp")
             })}
 
             $scope.addWorkflow = function () {
-
-                //$scope.input.lastSelectedWorkflow = $scope.input.selectedWorkflow
-                //delete $scope.input.selectedWorkflow
-                //$scope.input.state = "newWorkflow"  //todo - can review states
-
                 editWorkflow()
             }
 
@@ -549,33 +481,6 @@ angular.module("sampleApp")
                // $scope.input.selectWfTabActive = 0 //ensure conversation tab is showing
             }
 
-            //when the new step details have been entered add to the workflow
-            $scope.saveStepDEP = function () {
-                //$scope.wfNewStep = false
-                //the conversation within the step is saved as a separate indexedDb object with a key in the
-                //step to retrieve it
-                let conversationKey = `aiWfConversation-${new Date().getTime()}`
-                let step = {description:$scope.input.wfStepDescription,title:$scope.input.wfStepTitle,conversationKey:conversationKey}
-
-                if ($scope.input.wfStepBaseBundle) {
-                    step.baseBundle = $scope.input.wfStepBaseBundle.conversationKey
-                    step.baseBundleStepTitle = $scope.input.wfStepBaseBundle.title
-                }
-
-                $scope.input.selectedWorkflow.steps = $scope.input.selectedWorkflow.steps || []
-                $scope.input.selectedWorkflow.steps.push(step)
-
-                //update the workflow
-                localforage.setItem($scope.input.selectedWorkflow.key, $scope.input.selectedWorkflow).then(function () {
-                    $scope.input.wfStepDescription = ""
-                    $scope.input.wfStepTitle = ""
-
-                    $scope.selectStep(step)
-                }).catch(function(err) {
-                    alert(angular.toJson(err))
-                });
-
-            }
 
             //called from the al bundle after a response has been received from the server
             $scope.onAIResponse = function (bundle) {

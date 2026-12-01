@@ -160,9 +160,9 @@
     <div class="row">
       <div class="col-md-3">
         <div class="list-group">
-          <div ng-repeat="item in resourceSummary.arResources"ng-click="selectResourceFromSummary(item.resource)"
-
-            ng-class="{'list-group-item':true}">
+          <div ng-repeat="item in resourceSummary.arResources" ng-click="selectResourceFromSummary(item.resource)"
+               style="cursor: pointer"
+            ng-class="{'list-group-item':true,listItemSelected: item.resource==selectedResourceFromSummary}">
             <strong>{{item.resource.resourceType}}</strong>
             <div>{{item.resource.text.div | cleanTextDiv}}</div>
           </div>
@@ -172,29 +172,29 @@
       </div>
       <div class="col-md-9">
 
-        <div ng-repeat="step in stepsForSelectedResource">
-          <strong>{{step.stepTitle}}</strong>
-          <div><em>{{step.stepDescription}}</em></div>
+        <div class="myScroll1">
+          <div ng-repeat="step in stepsForSelectedResource">
+            <strong>{{step.stepTitle}}</strong>
+            <div><em>{{step.stepDescription}}</em></div>
 
-          <table ng-show="step.diff" class="table-bordered table">
-            <tr>
-              <th>Path</th>
-              <th>Previous instance</th>
-              <th>This instance</th>
-            </tr>
-            <tr ng-repeat="(k,v) in step.diff"
-              ng-class="{different:v[0] !== v[1]}">
-              <td>{{k | dropFirstInPath}}</td>
-              <td ng-repeat="val in v track by $index">
-                {{val}}
-              </td>
-            </tr>
-          </table>
+            <table ng-show="step.diff" class="table-bordered table">
+              <tr>
+                <th>Path</th>
+                <th>Previous instance <div ng-show="step.previousStepTitle"><em>({{step.previousStepTitle}})</em></div></th>
+                <th>This instance <div><em>({{step.stepTitle}})</em></div></th>
+              </tr>
+              <tr ng-repeat="(k,v) in step.diff"
+                  ng-class="{different:v[0] !== v[1]}">
+                <td>{{k | dropFirstInPath}}</td>
+                <td ng-repeat="val in v track by $index">
+                  {{val}}
+                </td>
+              </tr>
+            </table>
 
 
+          </div>
         </div>
-
-
 
 
       </div>
@@ -210,54 +210,14 @@
       <span class="clickable pull-right" ng-click="input.state = 'showWorkflow'">Close</span>
     </div>
   </div>
-<!--
-  <div ng-show="input.state == 'newWorkflowXXX'">
 
-    <h4>Create a new Workflow</h4>
-
-    <div class="row">
-      <div class="col-md-2">
-        Upload a saved Workflow
-      </div>
-      <div class="col-md-10">
-        <div> <input type="file" id="jsonInput" accept=".json,application/json"></div>
-      </div>
-    </div>
-    <br/>
-    Or:
-    <br/> <br/>
-    <div class="row">
-      <div class="col-md-2">
-        Create a new  Workflow
-      </div>
-      <div class="col-md-10">
-
-        <table class="table table-bordered">
-          <tr>
-            <td>Title</td>
-            <td><input type="text" class="form-control" ng-model="input.newWfTitle"/> </td>
-          </tr>
-          <tr>
-            <td>Description</td>
-            <td><textarea class="form-control" ng-model="input.newWfDescription"></textarea> </td>
-          </tr>
-
-        </table>
-
-        <div class="clickable pull-right" ng-click="saveWorkflow()">Add new Workflow</div>
-        <div class="clickable" ng-click="reset()">Cancel</div>
-      </div>
-    </div>
-  </div>
-
--->
 
   <div class="row" ng-hide="input.state == 'editWorkflow'|| (input.state == 'workflowSummary') || (input.state == 'resourceHistory') || ! input.selectedWorkflow">
   <div class="col-md-3">
     <br/>
 
     <div ng-show="input.selectedWorkflow">
-      <h4>Events</h4>
+      <h4>Requests & Events</h4>
 
       <div class="list-group">
         <div ng-repeat="step in input.selectedWorkflow.steps"
@@ -275,8 +235,10 @@
         <em>Drag to re-order</em>
       </div>
 
+      <br/>
 
-      <div ng-hide="input.state=='newStep'" class="clickable" ng-click="addStep()">Add new event</div>
+
+      <div ng-hide="input.state=='newStep'" class="clickable" ng-click="addStep()">Add new request or event</div>
 
     </div>
 

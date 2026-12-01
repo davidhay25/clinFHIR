@@ -183,13 +183,13 @@
 
             <uib-tab ng-show="input.mode == 'single'"  heading="Previous Conversations">
                 <div class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-5">
                         <h4>Previous conversations</h4>
                     </div>
                     <div class="col-md-3">
                         <h4 ng-show="selectedPreviousConversation">Messages in this conversation</h4>
                     </div>
-                    <div class="col-md-5">
+                    <div class="col-md-4">
                         <button class="pull-right btn btn-primary" ng-show="selectedPreviousConversation"
                             style="margin: 4px"
                              ng-click="makeCurrentConversation(selectedPreviousKey)">Make this the current conversation</button>

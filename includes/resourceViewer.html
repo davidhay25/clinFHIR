@@ -14,7 +14,7 @@
 
 </style>
 
-<script defer src="https://cloud.umami.is/script.js" data-website-id="383f5688-7293-4ac2-9dd3-b82e032bcc81"></script>
+<script defer src="/js/analytics.js" data-website-id="383f5688-7293-4ac2-9dd3-b82e032bcc81"></script>
 
 <uib-tabset  active="input.mainTabActive">
     <uib-tab heading="Resource explorer">
@@ -115,6 +115,7 @@
 
 
                             </div>
+
 
                             <div class="alert alert-danger" ng-show="outcome.selectedResource.modifierExtension">
                                 This resource has Modifier Extensions. They can be viewed in the extension tab below.
@@ -255,6 +256,12 @@
                                 </div>
 
                                 <div class="col-md-4 col-sm-4">
+
+                                    <a class="pull-right" target="_blank"
+                                       ng-href="{{baseSpec}}/{{outcome.selectedResource.resourceType}}.html">
+                                        {{outcome.selectedResource.resourceType}} in the Spec</a>
+
+                                    <br/>
                                     <div class="myScroll1">
                                         <h4>Outward references</h4>
 
@@ -335,23 +342,37 @@
 
             </div>
             <div class="col-md-4 col-sm-4">
-                <uib-tabset>
-                    <uib-tab heading="Tree">
-                        <div class="myScroll1">
-                            <div id="graphResourceTree"></div>
-                        </div>
 
-                    </uib-tab>
-                    <uib-tab heading="Text">
-                        <p ng-bind-html="selectedGraphNode.resource.text.div"></p>
-                    </uib-tab>
-                    <uib-tab heading="Json">
-                        <pre>{{selectedGraphNode.resource | json}}</pre>
-                    </uib-tab>
-                </uib-tabset>
+                <div  ng-show="selectedGraphNode.resource">
+                    <a class="pull-right" target="_blank"
+                       ng-href="{{baseSpec}}/{{selectedGraphNode.resource.resourceType}}.html">
+                        {{selectedGraphNode.resource.resourceType}} in the Spec</a>
+                    <uib-tabset>
+                        <uib-tab heading="Tree">
+                            <div class="myScroll1">
+                                <div id="graphResourceTree"></div>
+                            </div>
+
+                        </uib-tab>
+                        <uib-tab heading="Text">
+                            <p ng-bind-html="selectedGraphNode.resource.text.div"></p>
+                        </uib-tab>
+                        <uib-tab heading="Json">
+                            <pre>{{selectedGraphNode.resource | json}}</pre>
+                        </uib-tab>
+                    </uib-tabset>
+                </div>
+                <div  ng-hide="selectedGraphNode.resource">
+                    Click on a resource in the graph to view the details of that resource.
+
+                    You can also view the definition in the spec.
+                </div>
+
 
 
             </div>
+
+
         </div>
 
 

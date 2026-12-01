@@ -12,10 +12,23 @@
     <script src="js/libs/lodash.core.js"></script>
     <script src="js/libs/moment.min.js"></script>
 
+    <script>
+        if (!['localhost', '127.0.0.1'].includes(location.hostname)) {
+            var s = document.createElement('script');
+            s.defer = true;
+            s.src = 'js/analytics.js';
+            s.setAttribute('data-host-url', '/clinfhir/analytics');
+            s.setAttribute('data-website-id', '383f5688-7293-4ac2-9dd3-b82e032bcc81');
+            document.head.appendChild(s);
+        }
+    </script>
 
-    <script defer src="https://cloud.umami.is/script.js" data-website-id="383f5688-7293-4ac2-9dd3-b82e032bcc81"></script>
+    <!--
+        <script defer src="/js/analytics.js" data-host-url="/analytics" data-website-id="383f5688-7293-4ac2-9dd3-b82e032bcc81"></script>
 
 
+        <script defer src="https://cloud.umami.is/script.js" data-website-id="383f5688-7293-4ac2-9dd3-b82e032bcc81"></script>
+    -->
 
     <script src="js/libs/firebase.js"></script>
     <script src="js/libs/angularfire.min.js"></script>
@@ -176,22 +189,13 @@
             </div>
 
             <div class="col-md-3">
-                <div class="navbar-text">
-                    Server: <i class="glyphicon glyphicon-edit clickable" ng-click="selectServer()"> </i>
-                     {{appConfigSvc.getCurrentDataServer().url}}
-                </div>
+
             </div>
 
-            <div class="col-md-1 col-sm-1">
-                <div class="pull-right navbar-form" ng-show="waiting">
-                    <img src="css/ajax_loader_blue_32.gif"/>
-                </div>
-            </div>
+
 
             <div class="col-md-2">
-                <form ng-hide = "loadedFromBookmark" class="navbar-form navbar-right">
-                    <button class="btn btn-primary pull-right" ng-click="findPatient()">Select Patient from server</button>
-                </form>
+
             </div>
 
             <div class="col-md-1 col-sm-1">
@@ -207,6 +211,12 @@
                     <a style="font-size: 24px;padding-top: 0px"
                        href="https://docs.google.com/document/d/1h6ndmfH8BCdVikkCaw3FBx0XXcl255DWcOEr08Ph7mQ/edit?tab=t.0#heading=h.ehxi2tf61g8i"
                        target="_blank" class="glyphicon glyphicon-info-sign"></a>
+                </div>
+            </div>
+
+            <div class="col-md-1 col-sm-1">
+                <div class="pull-right navbar-form" ng-show="waiting">
+                    <img src="css/ajax_loader_blue_32.gif"/>
                 </div>
             </div>
 
@@ -289,6 +299,26 @@
                 </div>
             </div>
             <div class="col-md-6">
+
+
+                <div class="row">
+                    <div class="col-md-6">
+                        Server: <i class="glyphicon glyphicon-edit clickable" ng-click="selectServer()"> </i>
+                        {{appConfigSvc.getCurrentDataServer().url}}
+                    </div>
+                    <div class="col-md-1"></div>
+                    <div class="col-md-5">
+                        <button class="btn btn-primary pull-right" ng-click="findPatient()">Select Patient from server</button>
+                    </div>
+                </div>
+
+
+
+
+
+
+                <hr/>
+
                 <h4>Sample patients</h4>
                 <div class="myScroll1">
                     <table class="table table-bordered">

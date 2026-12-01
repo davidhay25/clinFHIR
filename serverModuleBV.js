@@ -374,7 +374,8 @@ function setup(app,client) {
                     "$elemMatch": {
                         "resource.resourceType": "Composition"
                     }
-                }
+                },
+                "active": { "$nin": [false, "false"] }
             }
 
            // const results = await database.collection("bvBundles").find(
@@ -500,7 +501,7 @@ function setup(app,client) {
         try {
             const result = await database.collection("bvBundles").updateOne(
                 { id: id },            // filter
-                { $set: { active: "false" } }  // update
+                { $set: { active: false } }  // update
             );
 
            // const result = await database.collection("bvBundles").findOne(query)
