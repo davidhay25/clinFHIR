@@ -4,7 +4,16 @@
         <div class="row">
             <div class="col-md-8 col-sm-8">
 
-                <h3>Edit workflow</h3>
+                <h3>
+
+                    <div ng-show="workflow">
+                        Edit workflow
+                    </div>
+                    <div ng-hide="workflow">
+                        New workflow
+                    </div>
+
+                </h3>
 
             </div>
 
@@ -23,22 +32,34 @@
     </div>
     <div class="modal-body">
 
-        <h4>Create a new Workflow</h4>
+       <div ng-hide="workflow">
+           <div class="row">
+               <div class="col-md-2">
+                   Upload a saved Workflow
+               </div>
+               <div class="col-md-10">
+                   <div> <input type="file" id="jsonInput" accept=".json,application/json"></div>
+               </div>
+           </div>
+           <br/>
+           Or:
+           <br/> <br/>
+       </div>
+
+
+
+
+
 
         <div class="row">
             <div class="col-md-2">
-                Upload a saved Workflow
-            </div>
-            <div class="col-md-10">
-                <div> <input type="file" id="jsonInput" accept=".json,application/json"></div>
-            </div>
-        </div>
-        <br/>
-        Or:
-        <br/> <br/>
-        <div class="row">
-            <div class="col-md-2">
-                Create a new  Workflow
+                <div ng-hide="workflow">
+                    Create a new  Workflow
+                </div>
+                <div ng-show="workflow">
+                    Update  Workflow
+                </div>
+
             </div>
             <div class="col-md-10">
 

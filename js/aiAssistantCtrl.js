@@ -401,7 +401,7 @@ angular.module("sampleApp")
             $scope.downloadJson = async function(obj, defaultName = "data.json") {
 
                 const json = angular.toJson(obj,true) //JSON.stringify(obj, null, 2);
-console.log(obj,json)
+//console.log(obj,json)
                 if (window.showSaveFilePicker) {
                     try {
                         const handle = await window.showSaveFilePicker({

@@ -28,15 +28,13 @@
               ng-change="selectWorkflow(input.selectedWorkflow)"
               ng-options="wf.title for wf in allWorkflows"></select>
     </div>
+
     <div class="col-md-4">
       <div ng-show = "input.selectedWorkflow"  style="margin-top: 8px">
         {{input.selectedWorkflow.description}}
       </div>
     </div>
     <div class="col-md-3">
-
-
-
       <div class="pull-right">
 
 
@@ -79,19 +77,35 @@
          ng-click = "deleteWorkflow()">
 
       </i>
+
+        <i class=" clickable glyphicon glyphicon-plus iconSpacing"
+           ng-if="input.state !== 'newWorkflow'"
+           style="margin-top: 12px"
+           uib-popover="Add a new workflow"
+           popover-placement="top"
+           popover-trigger="'mouseenter'"
+           ng-click = "addWorkflow()">
+
+        </i>
       </div>
     </div>
     <div class="col-md-1">
 
-      <i class=" clickable glyphicon glyphicon-plus iconSpacing"
-         ng-if="input.state !== 'newWorkflow'"
-         style="margin-top: 12px"
-         uib-popover="Add a new workflow"
-         popover-placement="top"
-         popover-trigger="'mouseenter'"
-         ng-click = "addWorkflow()">
+      <a href="https://docs.google.com/document/d/1h6ndmfH8BCdVikkCaw3FBx0XXcl255DWcOEr08Ph7mQ/edit?tab=t.ymdlhwwmizho"
+         target="_blank"><i class="pull-right  glyphicon glyphicon-info-sign iconSpacing"
+                            style="font-size: 20px; margin-top: 12px"
+                            uib-popover="Help"
+                            popover-placement="top"
+                            popover-trigger="'mouseenter'">
 
-      </i>
+      </i></a>
+
+
+
+
+
+
+
       <!--       <i class=" clickable glyphicon glyphicon-th-list iconSpacing"
          ng-if="input.selectedWorkflow && input.state !== 'showWorkflow'"
          style="margin-top: 12px"
@@ -104,6 +118,7 @@
     </div>
     <div class="col-md-1">
       <button class="pull-right btn-primary btn"
+              style=" margin-top: 8px"
               ng-disabled="input.state == 'newWorkflow'"
               ng-click="input.state = 'showWorkflow'">Home</button>
 
@@ -331,6 +346,11 @@
 
       </uib-tab>
       <uib-tab heading="Latest bundle in step" ng-show="latestBundle" select="fitGraph()">
+
+
+
+        <span class="pull-right clickable" ng-click="loadBundle(latestBundle)">Load this bundle</span>
+        <div class="clearfix"></div>
 
         <div id="bundleGraph"></div>
 

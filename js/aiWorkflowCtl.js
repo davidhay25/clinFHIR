@@ -231,6 +231,7 @@ angular.module("sampleApp")
                     controller: function ($scope,workflow) {
 
                         $scope.input = {}
+                        $scope.workflow = workflow
                         if (workflow) {
                             //edit
                             $scope.input.newWfDescription = workflow.description

@@ -192,8 +192,6 @@
 
             </div>
 
-
-
             <div class="col-md-2">
 
             </div>
@@ -206,6 +204,12 @@
                 </form>
             </div>
 
+            <div class="col-md-1 col-sm-1">
+                <div class="pull-right navbar-form" ng-show="waiting">
+                    <img src="css/ajax_loader_blue_32.gif"/>
+                </div>
+            </div>
+
             <div class="col-md-1">
                 <div class="navbar-text pull-right">
                     <a style="font-size: 24px;padding-top: 0px"
@@ -214,11 +218,7 @@
                 </div>
             </div>
 
-            <div class="col-md-1 col-sm-1">
-                <div class="pull-right navbar-form" ng-show="waiting">
-                    <img src="css/ajax_loader_blue_32.gif"/>
-                </div>
-            </div>
+
 
             <div class="col-md-2">
                 <form class="navbar-text pull-right">
@@ -267,31 +267,31 @@
 
 
 
+                <br/>
                 <div style="font-family: Open Sans, sans-serif;">
-                    There are a couple of ways to select the Patient to view.
+                    There are a number of ways to select the Patient to view, which is done using the set of tabs to the right.
                     <br/> <br/>
-                    The simplest is to select one of the sample patients to the right. These have specific scenarios
-                    represented as FHIR resources.
-                    <br/> <br/>
-                    Alternatively, you can select the patient directly from a FHIR server. To do this,  first select the
-                    server where the data is stored using the
-                    link at the top of the screen (Labelled 'Server'). <em>https://hapi.fhir.org/baseR4/</em> is a good choice
-                    if you don't have a specific server in mind.
 
-                    The <i class="glyphicon glyphicon-edit clickable" ng-click="selectServer()"> </i> icon
-                    will display a dialog where you can select another one, or enter the details of some other Server.
+                    <ul>
+                        <li>
+                            The simplest is to select one of the sample patients that have been loaded into
+                            the Library. These have specific scenarios represented as FHIR resources.
+                        </li>
+                        <li>
+                            You can also select the patient and all their resources directly from a FHIR server.
 
-                    <br/><br/>
+                        </li>
+                        <li>
+                        Finally, you can use AI to generate a set of patient resources yourself. To do this click the button
+                        labeled AI Assistant at the top of the screen.
 
-                    Next, click the 'Select Patient' button at the top right to select the patient to view from that server. You can choose
-                    the patient by their name, identifier or Id - or you can create a new one directly. Be aware that it might
-                    take a few seconds for a search to be performed. Also, if the resulting bundle of resources is large,
-                    it can take a while for the full resource graph to be displayed.
-
+                        </li>
+                    </ul>
 
                     <br/><br/>
 
                     <strong>Some caveats:</strong>
+                    <br/>
                     <ul>
                         <li>You shouldn't use this for real patient data - there's no security</li>
                         <li>It's a training tool and may be really slow with large datasets (> 150 resources or so)</li>
@@ -301,36 +301,59 @@
             <div class="col-md-6">
 
 
-                <div class="row">
-                    <div class="col-md-6">
-                        Server: <i class="glyphicon glyphicon-edit clickable" ng-click="selectServer()"> </i>
-                        {{appConfigSvc.getCurrentDataServer().url}}
-                    </div>
-                    <div class="col-md-1"></div>
-                    <div class="col-md-5">
-                        <button class="btn btn-primary pull-right" ng-click="findPatient()">Select Patient from server</button>
-                    </div>
-                </div>
+                <uib-tabset>
+                    <uib-tab heading="Sample patients">
+                        <br/>
+                        <div class="myScroll1">
+                            <table class="table table-bordered">
+                                <tr><th>Name</th><th>Description</th><th>Author</th><th></th></tr>
+                                <tr ng-repeat="bundle in bundlesFromLibrary">
+                                    <td>{{bundle.name}}</td>
+                                    <td>{{bundle.description}}</td>
+                                    <td>{{bundle.author}}</td>
+                                    <td><button class="btn-primary btn" ng-click="loadFromLibrary(bundle)">Load</button></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </uib-tab>
+                    <uib-tab heading="Query a FHIR server">
+                        <br/>
+                        <div class="row">
+                            <div class="col-md-6">
+                                Server: <i class="glyphicon glyphicon-edit clickable" ng-click="selectServer()"> </i>
+                                {{appConfigSvc.getCurrentDataServer().url}}
+                            </div>
+                            <div class="col-md-1"></div>
+                            <div class="col-md-5">
+                                <button class="btn btn-primary pull-right" ng-click="findPatient()">Select Patient from server</button>
+                            </div>
+                        </div>
+
+                        <br/>
+
+                        <ol>
+                            <li>First select the server where the data is stored. This will default to the last server
+                                you selected or the HAPI R4 server. To change this, click the
+
+                                 <i class="glyphicon glyphicon-edit clickable" ng-click="selectServer()"> </i> icon, which
+                                will display a dialog where you can select another one, or enter the details of some other Server.</li>
+                            <li>
+                                Next, click the 'Select Patient' button at the top right to select the patient to view from that server. You can choose
+                                the patient by their name, identifier or Id - or you can create a new one directly. Be aware that it might
+                                take a few seconds for a search to be performed. Also, if the resulting bundle of resources is large,
+                                it can take a while for the full resource graph to be displayed.
+                            </li>
+                        </ol>
+
+                    </uib-tab>
+                </uib-tabset>
 
 
 
 
 
 
-                <hr/>
 
-                <h4>Sample patients</h4>
-                <div class="myScroll1">
-                    <table class="table table-bordered">
-                        <tr><th>Name</th><th>Description</th><th>Author</th><th></th></tr>
-                        <tr ng-repeat="bundle in bundlesFromLibrary">
-                            <td>{{bundle.name}}</td>
-                            <td>{{bundle.description}}</td>
-                            <td>{{bundle.author}}</td>
-                            <td><button class="btn-primary btn" ng-click="loadFromLibrary(bundle)">Load</button></td>
-                        </tr>
-                    </table>
-                </div>
             </div>
         </div>
 
