@@ -10,7 +10,7 @@ angular.module('sampleApp')
             },
 
             templateUrl: 'directive/aiConversation/aiConversationDir.html',
-            controller: function($scope,$http,$interval,umamiSvc){
+            controller: function($scope,$http,$interval,aiAssistantSvc,umamiSvc){
 
                 let validationServer = "https://hapi.fhir.org/baseR4"
 
@@ -155,23 +155,32 @@ angular.module('sampleApp')
                                 $scope.validating = true
                                 $http.post("validate",obj).then(
                                     function (data) {
-                                        $scope.OO = data.data
+                                        //$scope.OO = data.data
+
+                                        $scope.OO = aiAssistantSvc.collapseTerminologyIssues(data.data)
+
+
                                         console.log($scope.OO)
                                         let ar = []
+
+
                                         for (let iss of $scope.OO.issue || []) {
                                             if (iss.severity == 'warning' || iss.severity == 'warning') {
                                                 let iss1 = {severity:iss.severity,diagnostics:iss.diagnostics}
 
                                                 //Get the index in the bundle of the resource with the issue
-                                                let loc = iss.location[0]
-                                                const match = loc.match(/\[(\d+)\]/);
-                                                iss1.index = match ? parseInt(match[1], 10) : null;
+                                                if (iss.location) {
+                                                    let loc = iss.location[0]
+                                                    const match = loc.match(/\[(\d+)\]/);
+                                                    iss1.index = match ? parseInt(match[1], 10) : null;
 
-                                                if (iss1.index && iss1.index < $scope.response?.bundle?.entry.length -1) {
-                                                    let entry = $scope.response?.bundle?.entry[iss1.index]
-                                                    //const text = resource?.text?.div?.replace(/<[^>]*>/g, '');
-                                                    iss1.resourceText = entry?.resource?.text?.div?.replace(/<[^>]*>/g, '');
+                                                    if (iss1.index && iss1.index < $scope.response?.bundle?.entry.length -1) {
+                                                        let entry = $scope.response?.bundle?.entry[iss1.index]
+                                                        //const text = resource?.text?.div?.replace(/<[^>]*>/g, '');
+                                                        iss1.resourceText = entry?.resource?.text?.div?.replace(/<[^>]*>/g, '');
+                                                    }
                                                 }
+
 
 
                                                 ar.push(iss1)

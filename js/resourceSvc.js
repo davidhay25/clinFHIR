@@ -136,7 +136,6 @@ angular.module("sampleApp").service('resourceSvc', function($filter) {
                     })
                 }
 
-
                 return ({outwardLinks:outwardLinks,inwardLinks:inwardLinks})
             } else {
                 return ({outwardLinks:[],inwardLinks:[]})

@@ -552,9 +552,12 @@ angular.module("sampleApp")
 
             //18Nov2015 with a bundle, create all the other objects
             function processBundle(bundle) {
-                console.log(bundle)
+                //console.log(bundle)
                 $scope.currentBundle = bundle
 
+                delete $scope.outcome.selectedType
+                delete $scope.outcome.allResourcesOfOneType
+                $scope.resourceSelected()   //clears vars...
 
 
                 let hasComposition
@@ -1127,6 +1130,8 @@ angular.module("sampleApp")
                 delete $scope.downloadLinkXmlName;
                 delete $scope.resourceVersions;
                 //delete $scope.outcome.allResourcesOfOneType; - leave the list of this type of resource intact...
+
+
 
                 if (entry && entry.resource) {
                     //$scope.progressMessage = "Creating resource display, please wait...";

@@ -3,7 +3,6 @@ const fs = require("fs");
 
 const SYSTEM_PROMPT = fs.readFileSync('./artifacts/aiPrompts/bundleSummarizerSystem.txt', 'utf8');
 
-
 const Anthropic = require("@anthropic-ai/sdk");
 
 const client = new Anthropic({

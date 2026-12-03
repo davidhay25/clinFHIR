@@ -2073,9 +2073,14 @@
                 </div>
             </uib-tab>
 
-            <uib-tab heading="AI summary">
+            <uib-tab>
+                <uib-tab-heading>AI summary <span ng-show="input.ailoading">
+                    <img style="height:16px" src="css/ajax_loader_blue_32.gif"/>  </span>
+                </uib-tab-heading>
+                <br/>
+
                 <div ng-controller="aiBundleCommenterCtrl">
-                    <aibundlesummary bundle="fhir" oo="OO" on-select-resource="selectResource(entryIndex, resource,tab)"></aibundlesummary>
+                    <aibundlesummary bundle="fhir" oo="OO" loading="input.ailoading" on-select-resource="selectResource(entryIndex, resource,tab)"></aibundlesummary>
                 </div>
 
             </uib-tab>

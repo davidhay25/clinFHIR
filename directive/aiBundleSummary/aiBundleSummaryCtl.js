@@ -7,7 +7,8 @@ angular.module('sampleApp')
                 oo : '=',
                 // optional: called when the user clicks a resource in the report
                 // usage: on-select-resource="showEntry(entryIndex, resource)"
-                onSelectResource : '&'
+                onSelectResource : '&',
+                loading : '=?'          // optional two-way binding
             },
 
             templateUrl: 'directive/aiBundleSummary/aiBundleSummary.html',

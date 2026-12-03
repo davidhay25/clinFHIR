@@ -116,7 +116,12 @@
                                     <table class="table table-bordered">
                                         <tr ng-repeat="iss in message.validationIssues">
                                             <td>{{iss.severity}}</td>
-                                            <td>{{iss.diagnostics}}</td>
+                                            <td>
+                                                <ul class="list-unstyled mb-0">
+                                                    <li ng-repeat="d in iss.diagnostics.split('\n') track by $index" ng-if="d">{{d}}</li>
+                                                </ul>
+
+                                            </td>
                                             <td>{{iss.resourceText}}</td>
                                         </tr>
                                     </table>
@@ -189,7 +194,21 @@
                     <div class="col-md-3">
                         <h4 ng-show="selectedPreviousConversation">Messages in this conversation</h4>
                     </div>
-                    <div class="col-md-4">
+
+                    <div class="col-md-1">
+                        <i class=" clickable glyphicon glyphicon-trash iconSpacingWide"
+                           ng-show="selectedPreviousConversation"
+                           style="margin-top: 12px"
+                           uib-popover="Delete this Conversation."
+                           popover-placement="top"
+                           popover-trigger="'mouseenter'"
+                           ng-click = "deleteConversation(selectedPreviousConversation.key)">
+
+                        </i>
+                    </div>
+
+
+                    <div class="col-md-3">
                         <button class="pull-right btn btn-primary" ng-show="selectedPreviousConversation"
                             style="margin: 4px"
                              ng-click="makeCurrentConversation(selectedPreviousKey)">Make this the current conversation</button>
@@ -224,13 +243,7 @@
                     <div class="col-md-7">
 
 
-<!--
-                        <div class="pull-right">
-                            <span class=" clickable" ng-click="makeCurrentConversation(selectedPreviousKey)">Make current</span>
-                        </div>
-                        <div class="clearfix"></div>
 
-                        -->
 
                         <table class="table table-bordered">
                             <tr ng-repeat="msg in selectedPreviousConversation.messages">

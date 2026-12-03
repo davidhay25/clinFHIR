@@ -192,6 +192,8 @@ function setup(app,indb) {
         serverToUse = serverToUse.endsWith('/') ? serverToUse : serverToUse + '/'
         let qry = `${serverToUse}${resourceType}/$validate`
 
+        //console.log(qry)
+
         try {
             let response = await axios.post(qry,resource)
             res.json(response.data)

@@ -22,7 +22,7 @@ function setup(app,client) {
 
         let model = vo.model || "claude-haiku-5-5"
 
-        console.log(`Model is ${model}`)
+        //console.log(`Model is ${model}`)
         try {
 
             const { envelope, usage, stopReason } = await chat(messages, {
@@ -31,8 +31,46 @@ function setup(app,client) {
                 maxTokens: 40000
             });
 
-            console.log("usage", usage);           // log tokens for monitoring
-            console.log("stopReason", stopReason);
+
+            //console.log(envelope)
+
+            if (envelope.bundle && envelope.bundle.entry) {
+                for (let entry of envelope.bundle.entry) {
+                    let resource = entry.resource;
+                    if (!resource) continue;
+
+                    resource.meta = resource.meta || {};
+                    resource.meta.security = resource.meta.security || [];
+
+                    const exists = resource.meta.security.some(
+                        s => s.system === "http://terminology.hl7.org/CodeSystem/v3-ObservationValue"
+                            && s.code === "AIAST"
+                    );
+
+                    if (!exists) {
+                        resource.meta.security.push({
+                            code: "AIAST",
+                            display: "Artificial Intelligence asserted",
+                            system: "http://terminology.hl7.org/CodeSystem/v3-ObservationValue"
+                        });
+                    }
+
+                    // Reorder properties: resourceType, id, meta, then everything else
+                    const { resourceType, id, meta, ...rest } = resource;
+
+                    entry.resource = {
+                        resourceType,
+                        id,
+                        meta,
+                        ...rest
+                    };
+                }
+            }
+
+
+
+           // console.log("usage", usage);           // log tokens for monitoring
+           // console.log("stopReason", stopReason);
 
             //add the key data in the log (don't include the envelope)
             let log = {}
@@ -118,7 +156,7 @@ function setup(app,client) {
         let message = input.message;   // the history array from the browser
 
 
-        console.log(message)
+      //  console.log(message)
 
         let messages = [{role:'user',content:message}]
 
@@ -126,7 +164,7 @@ function setup(app,client) {
 
         try {
             const { usage } = await streamChat(messages, (chunk) => res.write(chunk), { system: SYSTEM });
-            console.log("usage", usage);   // log tokens for monitoring
+         //   console.log("usage", usage);   // log tokens for monitoring
             res.end();
         } catch (err) {
             console.error(err);
@@ -143,8 +181,8 @@ function setup(app,client) {
 
         try {
             const { usage,stopReason } = await streamChat(messages, (chunk) => res.write(chunk), { system: BUNDLE_BUILDER_SYSTEM });
-            console.log("usage", usage);   // log tokens for monitoring
-            console.log("stopReason", stopReason);   // log tokens for monitoring
+           // console.log("usage", usage);   // log tokens for monitoring
+           // console.log("stopReason", stopReason);   // log tokens for monitoring
 
 
 

@@ -1,6 +1,6 @@
 angular.module("sampleApp")
     .controller('aiAssistantCtrl',
-        function ($scope,$interval,$http,$timeout,umamiSvc) {
+        function ($scope,$interval,$http,$timeout,umamiSvc,aiAssistantSvc) {
 
             $scope.input = {}
             let validationServer = "https://hapi.fhir.org/baseR4"
@@ -19,6 +19,7 @@ angular.module("sampleApp")
 
 
             umamiSvc.track('aiAssistant', {value:'load'});
+
 
 
             //$scope.mode = "single"
@@ -153,6 +154,18 @@ angular.module("sampleApp")
 
             }
 
+
+            $scope.deleteConversation = function(key) {
+                if (key && confirm("Are you sure you want to delete this conversation?")) {
+                    localforage.removeItem(key).then(function(value) {
+                        getConversationList()
+                    }).catch(function(err) {
+                        alert(angular.toJson(err))
+                    })
+                }
+
+            }
+
             function getConversationList() {
                 $scope.conversationHistory = []
                 localforage.iterate(function(value, key, iterationNumber) {
@@ -232,7 +245,7 @@ angular.module("sampleApp")
                     result = `${errors} errors`
                 }
                 if (warnings > 0) {
-                    result += `${warnings} warnings`
+                    result += ` ${warnings} warnings`
                 }
                 if (! result) {
                     result = "No validation issues"
@@ -319,22 +332,26 @@ angular.module("sampleApp")
                             $scope.validating = true
                             $http.post("validate",obj).then(
                                 function (data) {
-                                    $scope.OO = data.data
+
+                                    $scope.OO = aiAssistantSvc.collapseTerminologyIssues(data.data)
+
+                                   // $scope.OO = data.data
                                     console.log($scope.OO)
                                     let ar = []
                                     for (let iss of $scope.OO.issue || []) {
-                                        if (iss.severity == 'warning' || iss.severity == 'warning') {
+                                        if (iss.severity == 'warning' || iss.severity == 'error') {
                                             let iss1 = {severity:iss.severity,diagnostics:iss.diagnostics}
 
                                             //Get the index in the bundle of the resource with the issue
-                                            let loc = iss.location[0]
-                                            const match = loc.match(/\[(\d+)\]/);
-                                            iss1.index = match ? parseInt(match[1], 10) : null;
+                                            if (iss.location){
+                                                let loc = iss.location[0]
+                                                const match = loc.match(/\[(\d+)\]/);
+                                                iss1.index = match ? parseInt(match[1], 10) : null;
 
-                                            if (iss1.index && iss1.index < $scope.response?.bundle?.entry.length -1) {
-                                                let entry = $scope.response?.bundle?.entry[iss1.index]
-                                                //const text = resource?.text?.div?.replace(/<[^>]*>/g, '');
-                                                iss1.resourceText = entry?.resource?.text?.div?.replace(/<[^>]*>/g, '');
+                                                if (iss1.index && iss1.index < $scope.response?.bundle?.entry.length -1) {
+                                                    let entry = $scope.response?.bundle?.entry[iss1.index]
+                                                    iss1.resourceText = entry?.resource?.text?.div?.replace(/<[^>]*>/g, '');
+                                                }
                                             }
 
 
@@ -352,8 +369,11 @@ angular.module("sampleApp")
                                             }
                                         )
 
-                                        $scope.validationSummary =  makeValidationString(ar)
+                                        $scope.validationSummary =  $scope.makeValidationString(ar)
                                     }
+                                },
+                                function (err) {
+                                    alert("There was an error validating the message. The AI response is still shown.")
                                 }
                             ).finally(function () {
                                 $scope.validating = false

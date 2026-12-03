@@ -4,19 +4,32 @@
 
         <button class="btn btn-primary pull-right"
                 ng-click="getAdvice()"
-                ng-hide="loading || !bundle || !oo">
+                ng-hide="loading || !bundle || !oo || response">
             {{response ? 'Regenerate summary' : 'Summarise bundle'}}
         </button>
 
+        <div ng-show="response">
+            <div class="badge badge-warning pull-right">Thinking time {{count}} seconds</div>
+        </div>
+
+
         <div ng-show="!loading && ! response.report">
-            Click the button to the right to get the AI to examine the bundle.
+            Click the button to the right to get the AI to examine the bundle and generate a summary of it.
             Note that this can be a slow process (up to several minutes) for a large bundle.
         </div>
 
         <div class="alert-warning alert" ng-show="loading">
             The AI is thinking about your request. This can take some time  (several minutes in more extreme cases)
             depending on the size of the bundle it needs to examine so please be patient.
+
             <div class="pull-right"><span class="badge">{{count}}</span></div>
+
+            <br/><br/>
+            It's quite safe to look at other tabs in the app while the AI is working, but the summary will be
+            lost if you refresh the page or choose another Bundle.
+
+            <br/><br/>
+            The AI Model used is currently Claude Sonnet 5.5
         </div>
 
         <!--
@@ -39,7 +52,7 @@
     <!-- Fallback when the model's JSON could not be parsed -->
     <div class="panel panel-default" ng-if="response && !response.report && response.rawText">
         <div class="panel-body">
-            <p class="text-muted">The summary could not be structured. This is often just the AI getting confused - ypu can try again.</p>
+            <p class="text-muted">The summary could not be structured. This is often just the AI getting confused - you can try again.</p>
             <pre style="white-space: pre-wrap">{{response.rawText}}</pre>
         </div>
     </div>
@@ -93,11 +106,13 @@
                 </div>
             </uib-tab>
             <uib-tab index = "1" heading="Potential issues">
+
                 <!-- Issues -->
                 <div class="row">
                     <div class="col-md-8">
                         <div class="myScroll1">
                             <div class="panel panel-default">
+
                                 <div class="panel-heading">
                                     <strong>Issues</strong>
                                     <span class="label label-danger">{{issueCounts().error}} errors</span>
@@ -106,13 +121,17 @@
                                 </div>
 
                                 <div class="panel-body" ng-if="response.report.issues.length">
-                                    <span style="display: inline-block; width: 20px">Level:</span>
+
+                                    <span style="display: inline-block; width: 60px; font-weight: bold">Source:</span>
+                                    <label class="checkbox-inline"><input type="checkbox" ng-model="show.validator"> Validator</label>
+                                    <label class="checkbox-inline"><input type="checkbox" ng-model="show.reviewer"> AI </label>
+
+                                    <span style="margin-left:  50px; display: inline-block; width: 60px; font-weight: bold">Level:</span>
                                     <label class="checkbox-inline"><input type="checkbox" ng-model="show.error"> Errors</label>
                                     <label class="checkbox-inline"><input type="checkbox" ng-model="show.warning"> Warnings</label>
                                     <label class="checkbox-inline"><input type="checkbox" ng-model="show.info"> Info</label>
-                                    <span style="display: inline-block; width: 50px">Source:</span>
-                                    <label class="checkbox-inline"><input type="checkbox" ng-model="show.validator"> Validator</label>
-                                    <label class="checkbox-inline"><input type="checkbox" ng-model="show.reviewer"> AI </label>
+
+
                                 </div>
 
                                 <div class="panel-body text-muted" ng-if="!response.report.issues.length">

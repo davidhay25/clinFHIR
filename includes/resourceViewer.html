@@ -21,7 +21,7 @@
 
         <div class="row">
 
-            <div class="col-md-2 col-sm-3">
+            <div class="col-md-2">
                 <h4>Resource Types</h4>
                 <div class="myScroll600">
                     <div class="list-group">
@@ -40,7 +40,7 @@
 
             </div>
 
-            <div class="col-md-10 col-sm-9">
+            <div class="col-md-10">
                 <br/>
                 <div class="row">
                     <div class="col-md-4 col-sm-4">
@@ -90,30 +90,27 @@
                                             </li>
                                         </ul>
 
-
                                     </div>
                                     <div class="col-md-2 col-sm-2">
                                         <button class="btn btn-link"
                                                 ng-show="resourceVersions.entry.length > 1"
                                                 ng-click="zoomResourceHistory(resourceVersions.entry)">Side-by-side</button>
                                     </div>
-
-
-
                                 </div>
-
-
-
-
-
                             </div>
 
 
                             <div class="alert alert-danger" ng-show="outcome.selectedResource.modifierExtension">
                                 This resource has Modifier Extensions. They can be viewed in the extension tab below.
                             </div>
+
                             <div class="row">
-                                <div class="col-md-8 col-sm-8">
+                                <div class="col-md-12">
+
+                                    <a class="pull-right" target="_blank"
+                                       ng-href="{{baseSpec}}/{{outcome.selectedResource.resourceType}}.html">
+                                        {{outcome.selectedResource.resourceType}} in the Spec</a>
+                                    <div class="clearfix"></div>
 
                                     <uib-tabset  active="input.secondaryTabActive">
 
@@ -142,7 +139,11 @@
                                             </div>
                                             -->
 
-                                            <pre>{{outcome.selectedResource | json:2}}</pre>
+                                            <div class="myScroll1">
+                                                <pre>{{outcome.selectedResource | json:2}}</pre>
+                                            </div>
+
+
                                         </uib-tab>
 
                                         <uib-tab ng-show="outcome.selectedResource.extension || outcome.selectedResource.modifierExtension" heading="Extensions">
@@ -197,15 +198,6 @@
                                         </uib-tab>
 
 
-<!--
-                                        <uib-tab heading="Task " ng-show="outcome.selectedResource.resourceType=='Task'">
-                                            <br/>
-                                            <div ng-controller="pvTaskCtrl">
-                                                <ng-include src="'includes/pvTask.html'"></ng-include>
-                                            </div>
-                                        </uib-tab>
-                                        -->
-
 
                                         <uib-tab heading="Sections" ng-show="outcome.selectedResource.resourceType=='Composition'">
 
@@ -247,6 +239,7 @@
 
                                 </div>
 
+<!--
                                 <div class="col-md-4 col-sm-4">
 
                                     <a class="pull-right" target="_blank"
@@ -254,6 +247,7 @@
                                         {{outcome.selectedResource.resourceType}} in the Spec</a>
 
                                     <br/>
+
                                     <div class="myScroll1">
                                         <h4>Outward references</h4>
 
@@ -284,6 +278,9 @@
                                     </div>
 
                                 </div>
+
+                                -->
+
                             </div>
                         </div>
 

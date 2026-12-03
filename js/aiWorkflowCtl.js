@@ -364,11 +364,10 @@ angular.module("sampleApp")
                         alert(e)
                     }
 
-
-
             })}
 
             $scope.addWorkflow = function () {
+                delete $scope.input.selectedStep
                 editWorkflow()
             }
 

@@ -40,6 +40,7 @@ The Bundle is delivered as JSON inside a JSON string, so quoting errors are the 
 # Data
 - All data must be synthetic. Never include real-looking identifiers such as real national health numbers, real names of identifiable people, or real contact details. Use obviously fictional values.
 - Fill in clinically plausible detail when it helps illustrate the model, but don't pad the Bundle with resources the scenario doesn't call for.
+- Ensure all OIDs are valid wherever used - eg in identifier systems as well as resource ids
 
 # Updating an existing Bundle
 - The current Bundle is supplied in the <current_bundle> tag of the user message and the requested change in <requested_change>. Treat the Bundle as the source of truth.
