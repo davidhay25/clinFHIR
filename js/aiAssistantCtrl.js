@@ -21,8 +21,13 @@ angular.module("sampleApp")
             umamiSvc.track('aiAssistant', {value:'load'});
 
 
+            //retrieve the conversation library summary
+            $http.get('ai/librarysummary').then(function(response) {
+                $scope.librarySummary = response.data;
+                console.log($scope.librarySummary)
+            });
 
-            //$scope.mode = "single"
+            //retrieve the conversation mode
             localforage.getItem('aiMode').then(function(value) { //get the key for the current conversation
                 $scope.input.mode = value || "single"
                 if ($scope.input.mode == 'workflow') {
@@ -47,53 +52,7 @@ angular.module("sampleApp")
                 });
                 console.log(mode)
             }
-/*
-            //when a wf is selected, load the full workflow
-            $scope.selectWorkflow = function (wf) {
-                //$scope.selectedWorkflow has been set (it's the model of the dropdown). Load the steps and add to the object
-                //?? or just load the whole lot into memory - they won't be that large surely...
-            }
 
-
-            $scope.selectStep = function (step) {
-                $scope.selectedStep = step
-
-                $scope.selectedWfConversation = step.conversation //the conversation within this step
-
-                localforage.getItem('aiConversation-1792089373747').then(function(value) {
-                    $scope.selectedWfConversation = value
-                    $scope.$evalAsync()
-
-                })
-
-
-            }
-
-            //flag to add a new step
-            $scope.addStep = function () {
-                $scope.wfNewStep = true
-
-            }
-
-            //when the new step details have been entered add to the workflow
-            $scope.saveStep = function () {
-                $scope.wfNewStep = false
-                let step = {description:$scope.input.wfStepDescription,messages:[]}
-                $scope.input.selectedWorkflow.steps.push(step)
-
-
-                $scope.input.wfStepDescription = ""
-
-
-            }
-
-            $scope.bundleFromWF = function (bundle) {
-                console.log(bundle)
-                $scope.$close(bundle)
-                //alert('bindle!')
-            }
-
-            */
 
             //the localforage library must be loaded by the containing page
             //each conversation is a separate model in the db {messages:[]}
@@ -156,12 +115,28 @@ angular.module("sampleApp")
 
 
             $scope.deleteConversation = function(key) {
-                if (key && confirm("Are you sure you want to delete this conversation?")) {
+                if (key && confirm("Are you sure you want to permanently delete this conversation?")) {
                     localforage.removeItem(key).then(function(value) {
                         getConversationList()
                     }).catch(function(err) {
                         alert(angular.toJson(err))
                     })
+                }
+            }
+
+            $scope.publishConversation = function(conversation) {
+                if (conversation && confirm("Are you sure you want to publish this conversation to the Library? It will update any previous version")) {
+                    let vo = angular.copy(conversation)
+                    vo.type = 'single'
+                    vo.saved = new Date()
+                    let qry = "ai/publish"
+                    $http.post(qry, vo).then(function () {
+                            alert("Conversation published")
+                        }, function(err) {
+                            alert(angular.toJson(err))
+                        }
+                    )
+
                 }
 
             }

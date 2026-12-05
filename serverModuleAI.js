@@ -104,6 +104,75 @@ function setup(app,client) {
         }
     });
 
+
+
+
+    //publish a conversation or workflow
+    app.post("/ai/publish", async (req, res) => {
+        let vo = req.body
+        //{type:"conversation"|"workflow",contents:{}}
+
+        try {
+            if (!vo || Object.keys(vo).length === 0) {
+                return res.status(400).json({ error: "Request body is empty" })
+            }
+            vo.updated = new Date()
+
+            const result = await database.collection("aiLibrary").replaceOne(
+                { key: vo.key },
+                vo,
+                { upsert: true }
+            );
+
+            res.status(201).json({
+                success: true,
+                id: result.insertedId
+            })
+        } catch (err) {
+            console.error("Failed to publish to aiLibrary:", err)
+            res.status(500).json({ error: "Failed to save object" })
+        }
+    })
+
+
+
+    //a summary of all entries in the aiLibrary. todo add better filtering
+    app.get('/ai/librarysummary', async (req, res) => {
+        try {
+            const docs = await database.collection("aiLibrary")
+                .find({})
+                .project({
+                    _id: 0,
+                    key: 1,
+                    updated: 1,
+                    createdAt: 1,
+                    messages : 1
+                })
+                .sort({ createdAt: -1 })
+                .toArray();
+
+            const summary = docs.map(doc => ({
+                key: doc.key,
+                date: doc.date,
+                createdAt: doc.createdAt,
+                messageCount: doc.messages?.length || 0,
+                prompt: doc.messages?.[0]?.prompt || ''
+            }));
+
+            res.json(summary);
+
+        } catch (ex) {
+            console.error('Error retrieving AI library summary', ex);
+            res.status(500).json({
+                error: 'Error retrieving AI library summary'
+            });
+        }
+    });
+
+
+
+
+
     //return a single log entry
     app.get('/ai/log/:id',async (req, res) => {
         let id = req.params.id
@@ -130,27 +199,9 @@ function setup(app,client) {
 
     })
 
-    app.post("/ai/bundleBuilderDEP", async (req, res) => {
-        const messages = req.body; // the history array from the browser
 
-        try {
-            const { text, usage, stopReason } = await chat(messages, {
-                system: BUNDLE_BUILDER_SYSTEM,
-                model: "claude-sonnet-5-5",
-                maxTokens: 15000,
-            });
 
-            console.log("usage", usage);           // log tokens for monitoring
-            console.log("stopReason", stopReason);
-
-            res.json({ text, usage, stopReason });
-        } catch (err) {
-            console.error(err);
-            res.status(500).json({ msg: "Bundle builder failed" });
-        }
-    });
-
-    app.post("/ai/oneline", async (req, res) => {
+    app.post("/ai/onelineDEP", async (req, res) => {
 
         let input = req.body
         let message = input.message;   // the history array from the browser
@@ -173,28 +224,7 @@ function setup(app,client) {
         }
     });
 
-    //an endpoint used to create a bundle
-    app.post("/ai/bundleBuilderDEP", async (req, res) => {
-        const  messages  = req.body;   // the history array from the browser
-
-        res.setHeader("Content-Type", "text/plain; charset=utf-8");
-
-        try {
-            const { usage,stopReason } = await streamChat(messages, (chunk) => res.write(chunk), { system: BUNDLE_BUILDER_SYSTEM });
-           // console.log("usage", usage);   // log tokens for monitoring
-           // console.log("stopReason", stopReason);   // log tokens for monitoring
-
-
-
-            res.end();
-        } catch (err) {
-            console.error(err);
-            if (!res.headersSent) res.status(500).json({ error: "Bundle builder failed" });
-            else res.end();
-        }
-    });
-
-    app.post("/ai/explain", async (req, res) => {
+    app.post("/ai/explainDEP", async (req, res) => {
         const { messages } = req.body;   // the history array from the browser
         res.setHeader("Content-Type", "text/plain; charset=utf-8");
 

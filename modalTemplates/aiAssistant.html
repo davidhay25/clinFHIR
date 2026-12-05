@@ -196,7 +196,7 @@
                     </div>
 
                     <div class="col-md-1">
-                        <i class=" clickable glyphicon glyphicon-trash iconSpacingWide"
+                        <i class=" clickable glyphicon glyphicon-trash"
                            ng-show="selectedPreviousConversation"
                            style="margin-top: 12px"
                            uib-popover="Delete this Conversation."
@@ -205,6 +205,18 @@
                            ng-click = "deleteConversation(selectedPreviousConversation.key)">
 
                         </i>
+
+                        <i class=" clickable glyphicon glyphicon-cloud-upload pull-right"
+                           ng-show="selectedPreviousConversation"
+                           style="margin-top: 12px"
+                           uib-popover="Publish this Conversation."
+                           popover-placement="top"
+                           popover-trigger="'mouseenter'"
+                           ng-click = "publishConversation(selectedPreviousConversation)">
+
+                        </i>
+
+
                     </div>
 
 
@@ -326,6 +338,22 @@
                 </div>
 
             </uib-tab>
+
+            <uib-tab>
+                <uib-tab-heading>Library <span class="badge">{{librarySummary.length}}</span> </uib-tab-heading>
+                <br/>
+                <table class="table table-bordered">
+                    <tr><th>Initial prompt</th><th>Created</th><th>Message count</th><th></th></tr>
+                    <tr ng-repeat="library in librarySummary">
+                        <td>{{library.prompt}}</td>
+                        <td>{{library.createdAt}}</td>
+                        <td>{{library.messageCount}}</td>
+                        <td><div class="clickable"  ng-click="selectFromLibrary(library)">Load</div> </td>
+
+                    </tr>
+                </table>
+            </uib-tab>
+
 
         </uib-tabset>
 
